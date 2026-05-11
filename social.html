@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Amour — Couples Only</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a14;--bg2:#111128;--bg3:#1a1a35;--bg4:#222250;
+  --grad1:linear-gradient(135deg,#e91e8c,#8b5cf6);
+  --grad2:linear-gradient(135deg,#f472b6,#a78bfa);
+  --grad-soft:linear-gradient(135deg,#2d1b4e,#1a1a2e);
+  --txt:#eeeef5;--txt2:#9898b8;--txt3:#5e5e80;
+  --pink:#e91e8c;--purple:#8b5cf6;--lav:#a78bfa;--rose:#f472b6;--gold:#fbbf24;
+  --bdr:rgba(255,255,255,0.06);--glass:rgba(18,18,45,0.85);
+  --r:16px;--r2:24px;--r3:12px;
+}
+html,body{height:100%;overflow:hidden;background:#050510;font-family:'DM Sans',sans-serif;color:var(--txt)}
+#device-wrapper{display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+#phone{width:393px;height:852px;border-radius:48px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 0 0 3px #1a1a30,0 0 0 5px #0a0a18,0 30px 80px rgba(0,0,0,.7),0 0 120px rgba(233,30,140,.08)}
+@media(max-width:420px){#phone{width:100vw;height:100vh;border-radius:0;box-shadow:none}}
+.status-bar{position:absolute;top:0;left:0;right:0;height:54px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px 28px 0;font-size:14px;font-weight:600;color:#fff;pointer-events:none}
+.dynamic-island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#000;border-radius:20px;z-index:101}
+#screen-container{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .35s ease;transform:translateX(60px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.screen.exit-left{transform:translateX(-60px);opacity:0}
+.screen.no-transition{transition:none!important}
+
+/* Bottom nav */
+#bottom-nav{position:absolute;bottom:0;left:0;right:0;height:84px;z-index:90;display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;background:linear-gradient(180deg,rgba(10,10,20,0) 0%,rgba(10,10,20,.95) 30%,#0a0a14 100%);backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .3s}
+#bottom-nav.show{opacity:1;pointer-events:auto}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 12px;-webkit-tap-highlight-color:transparent}
+.nav-item i{font-size:22px;color:var(--txt3);transition:color .2s,transform .2s}
+.nav-item span{font-size:10px;color:var(--txt3);font-weight:500;transition:color .2s}
+.nav-item.active i{color:var(--pink);transform:scale(1.1)}
+.nav-item.active span{color:var(--pink)}
+.nav-item.create-btn i{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:28px}
+
+/* Utility */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bdr)}
+.gradient-text{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.btn-primary{background:var(--grad1);color:#fff;border:none;border-radius:50px;padding:16px 32px;font-size:16px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(233,30,140,.3)}
+.btn-primary:active{transform:scale(.97);box-shadow:0 2px 10px rgba(233,30,140,.2)}
+.btn-secondary{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--bdr);border-radius:50px;padding:14px 32px;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;transition:all .15s}
+.btn-secondary:active{background:rgba(255,255,255,.1);transform:scale(.98)}
+.input-field{width:100%;padding:16px 20px;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:var(--r);color:var(--txt);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.input-field::placeholder{color:var(--txt3)}
+.input-field:focus{border-color:rgba(233,30,140,.4);box-shadow:0 0 0 3px rgba(233,30,140,.1)}
+.section-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--txt);padding:16px 20px 8px}
+
+/* Animations */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes typingBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ====== SPLASH ====== */
+#screen-splash{background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200}
+#screen-splash .splash-bg{position:absolute;inset:0;background:linear-gradient(135deg,#1a0a2e,#0a0a14,#1a0520);background-size:400% 400%;animation:gradientShift 6s ease infinite}
+#screen-splash .splash-orb1{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(233,30,140,.2),transparent);top:20%;left:-20%;animation:float 8s ease-in-out infinite}
+#screen-splash .splash-orb2{position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.15),transparent);bottom:10%;right:-15%;animation:float 6s ease-in-out infinite 1s}
+.splash-content{position:relative;z-index:2;text-align:center}
+.splash-logo{width:90px;height:90px;border-radius:28px;background:var(--grad1);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;box-shadow:0 10px 40px rgba(233,30,140,.3);animation:heartbeat 2s ease-in-out infinite}
+.splash-logo i{font-size:40px;color:#fff}
+.splash-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;background:linear-gradient(135deg,#fff,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.splash-sub{color:var(--txt2);font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-top:8px}
+
+/* ====== ONBOARDING ====== */
+.onboarding-slides{position:absolute;inset:0;overflow:hidden}
+.onboarding-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 36px;text-align:center;opacity:0;transform:translateX(100px);transition:all .5s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.onboarding-slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.ob-illustration{width:200px;height:200px;border-radius:50%;background:var(--grad-soft);border:1px solid var(--bdr);overflow:hidden;margin-bottom:40px}
+.ob-illustration img{width:100%;height:100%;object-fit:cover}
+.ob-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:16px;line-height:1.3}
+.ob-desc{color:var(--txt2);font-size:15px;line-height:1.7;max-width:300px}
+.ob-bottom{position:absolute;bottom:40px;left:36px;right:36px;z-index:5}
+.ob-dots{display:flex;gap:8px;justify-content:center;margin-bottom:28px}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--txt3);transition:all .3s}
+.ob-dot.active{width:24px;border-radius:4px;background:var(--grad1)}
+.ob-actions{display:flex;gap:12px}
+
+/* ====== AUTH ====== */
+.auth-screen{background:var(--bg);display:flex;flex-direction:column;padding:54px 28px 40px}
+.auth-header{text-align:center;margin-bottom:36px}
+.auth-header h1{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;margin-bottom:8px}
+.auth-header p{color:var(--txt2);font-size:14px}
+.auth-form{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+.auth-form .input-wrapper{position:relative}
+.auth-form .input-wrapper i{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px}
+.auth-form .input-wrapper .input-field{padding-left:46px}
+.auth-divider{display:flex;align-items:center;gap:16px;margin:20px 0;color:var(--txt3);font-size:13px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.social-btns{display:flex;gap:12px;margin-bottom:24px}
+.social-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:var(--r);background:rgba(255,255,255,.04);border:1px solid var(--bdr);color:var(--txt);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.social-btn:active{background:rgba(255,255,255,.08)}
+.auth-link{text-align:center;color:var(--txt2);font-size:14px;margin-top:8px}
+.auth-link a{color:var(--pink);text-decoration:none;font-weight:600}
+.forgot-link{text-align:right;margin-top:-8px;margin-bottom:16px}
+.forgot-link a{color:var(--lav);font-size:13px;text-decoration:none}
+.otp-inputs{display:flex;gap:12px;justify-content:center;margin:32px 0}
+.otp-input{width:52px;height:60px;border-radius:var(--r3);background:rgba(255,255,255,.04);border:1px solid var(--bdr);text-align:center;font-size:24px;font-weight:700;color:var(--txt);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.otp-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(233,30,140,.15)}
+.partner-code{background:var(--bg3);border-radius:var(--r2);padding:24px;text-align:center;margin:20px 0}
+.partner-code .code{font-size:32px;font-weight:700;letter-spacing:8px;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.partner-code .label{color:var(--txt3);font-size:12px;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+
+/* Setup */
+.setup-step{display:none;padding:54px 28px 40px;height:100%;flex-direction:column}
+.setup-step.active{display:flex}
+.setup-progress{display:flex;gap:6px;margin-bottom:32px}
+.setup-progress .bar{flex:1;height:3px;border-radius:2px;background:var(--bdr);transition:background .3s}
+.setup-progress .bar.done{background:var(--grad1)}
+.setup-step h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:8px}
+.setup-step .sub{color:var(--txt2);font-size:14px;margin-bottom:28px}
+
+/* ====== HOME FEED ====== */
+.feed-header{display:flex;align-items:center;justify-content:space-between;padding:60px 20px 12px;position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--bg) 60%,transparent)}
+.feed-logo{display:flex;align-items:center;gap:10px}
+.feed-logo-icon{width:36px;height:36px;border-radius:10px;background:var(--grad1);display:flex;align-items:center;justify-content:center}
+.feed-logo-icon i{color:#fff;font-size:16px}
+.feed-logo-text{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+.feed-actions{display:flex;gap:16px}
+.feed-actions i{font-size:22px;color:var(--txt2);cursor:pointer;transition:color .2s}
+.feed-actions i:active{color:var(--pink)}
+.stories-row{display:flex;gap:14px;padding:12px 20px 16px;overflow-x:auto;scrollbar-width:none}
+.stories-row::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;cursor:pointer}
+.story-ring{width:64px;height:64px;border-radius:50%;padding:3px;background:var(--grad1);transition:transform .2s}
+.story-ring:active{transform:scale(.93)}
+.story-ring.you{background:var(--txt3)}
+.story-ring img{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);object-fit:cover}
+.story-name{font-size:11px;color:var(--txt2);max-width:64px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-add{position:relative}
+.story-add .add-icon{position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);z-index:2}
+.story-add .add-icon i{font-size:10px;color:#fff}
+
+/* Post card */
+.post-card{margin-bottom:16px;border-bottom:1px solid var(--bdr)}
+.post-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+.post-user{display:flex;align-items:center;gap:12px}
+.post-avatar-couple{position:relative;width:44px;height:44px}
+.post-avatar-couple img{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);object-fit:cover;position:absolute}
+.post-avatar-couple img:first-child{top:0;left:0;z-index:2}
+.post-avatar-couple img:last-child{bottom:0;right:0;z-index:1}
+.post-info .name{font-size:14px;font-weight:600}
+.post-info .meta{font-size:11px;color:var(--txt3);display:flex;align-items:center;gap:4px}
+.post-info .meta .couple-badge{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:600}
+.post-more{color:var(--txt3);font-size:18px;cursor:pointer;padding:8px}
+.post-image{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bg3)}
+.post-actions{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 4px}
+.post-actions-left{display:flex;gap:18px}
+.post-action{cursor:pointer;transition:transform .15s}
+.post-action:active{transform:scale(.85)}
+.post-action i{font-size:24px;color:var(--txt);transition:color .2s}
+.post-action.liked i{color:var(--pink)}
+.post-likes{padding:0 20px;font-size:14px;font-weight:600;margin-bottom:4px}
+.post-caption{padding:0 20px;font-size:14px;line-height:1.5;margin-bottom:4px}
+.post-caption .cap-name{font-weight:600;margin-right:6px}
+.post-time{padding:0 20px 14px;color:var(--txt3);font-size:11px}
+
+/* ====== EXPLORE ====== */
+.search-bar{display:flex;align-items:center;gap:10px;padding:60px 20px 12px;position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.search-input{flex:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:50px;padding:12px 18px;cursor:pointer}
+.search-input i{color:var(--txt3);font-size:15px}
+.search-input span{color:var(--txt3);font-size:14px}
+.categories-row{display:flex;gap:10px;padding:8px 20px 16px;overflow-x:auto;scrollbar-width:none}
+.categories-row::-webkit-scrollbar{display:none}
+.cat-chip{flex-shrink:0;padding:8px 18px;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;background:rgba(255,255,255,.05);color:var(--txt2);border:1px solid transparent;transition:all .2s}
+.cat-chip.active{background:var(--grad1);color:#fff}
+.explore-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 3px}
+.explore-item{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer}
+.explore-item.tall{grid-row:span 2;aspect-ratio:auto}
+.explore-item img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.explore-item:active img{transform:scale(1.05)}
+
+/* ====== CHAT ====== */
+.chat-list{padding:54px 0 0}
+.chat-list-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px}
+.chat-list-header h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:700}
+.chat-item{display:flex;align-items:center;gap:14px;padding:12px 20px;cursor:pointer;transition:background .15s}
+.chat-item:active{background:rgba(255,255,255,.03)}
+.chat-avatar-couple{position:relative;width:56px;height:56px;flex-shrink:0}
+.chat-avatar-couple img{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);object-fit:cover;position:absolute}
+.chat-avatar-couple img:first-child{top:0;left:0;z-index:2}
+.chat-avatar-couple img:last-child{bottom:0;right:0;z-index:1}
+.chat-info{flex:1;min-width:0}
+.chat-info .chat-name{font-size:15px;font-weight:600;margin-bottom:2px}
+.chat-info .chat-preview{font-size:13px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-meta{text-align:right;flex-shrink:0}
+.chat-meta .chat-time{font-size:11px;color:var(--txt3);margin-bottom:4px}
+.chat-meta .unread{background:var(--grad1);color:#fff;font-size:11px;font-weight:700;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+
+/* Conversation */
+.conv-header{display:flex;align-items:center;gap:12px;padding:58px 16px 12px;position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--bdr)}
+.conv-back{color:var(--txt);font-size:20px;cursor:pointer;padding:4px}
+.conv-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.conv-name-col .conv-name{font-size:15px;font-weight:600}
+.conv-name-col .conv-status{font-size:11px;color:#4ade80}
+.conv-actions{margin-left:auto;display:flex;gap:18px}
+.conv-actions i{font-size:20px;color:var(--txt2);cursor:pointer}
+.messages{padding:16px 16px 80px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:75%;padding:12px 16px;border-radius:20px;font-size:14px;line-height:1.5}
+.msg.sent{align-self:flex-end;background:var(--grad1);color:#fff;border-bottom-right-radius:6px}
+.msg.received{align-self:flex-start;background:var(--bg3);color:var(--txt);border-bottom-left-radius:6px}
+.msg .msg-time{font-size:10px;opacity:.6;margin-top:4px;text-align:right}
+.msg-voice{display:flex;align-items:center;gap:10px;min-width:180px}
+.msg-voice .play-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.msg-voice .play-btn i{font-size:12px;color:#fff}
+.msg-voice .wave{flex:1;height:24px;display:flex;align-items:center;gap:2px}
+.msg-voice .wave span{width:3px;border-radius:2px;background:rgba(255,255,255,.4);animation:waveAnim 1s ease-in-out infinite}
+.msg-voice .wave span:nth-child(1){height:8px;animation-delay:0s}.msg-voice .wave span:nth-child(2){height:16px;animation-delay:.1s}.msg-voice .wave span:nth-child(3){height:10px;animation-delay:.2s}.msg-voice .wave span:nth-child(4){height:20px;animation-delay:.3s}.msg-voice .wave span:nth-child(5){height:12px;animation-delay:.4s}
+@keyframes waveAnim{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+.typing-indicator{display:flex;gap:4px;padding:12px 16px;background:var(--bg3);border-radius:20px;border-bottom-left-radius:6px;align-self:flex-start;width:60px}
+.typing-indicator span{width:6px;height:6px;border-radius:50%;background:var(--txt3);animation:typingBounce .6s ease infinite}
+.typing-indicator span:nth-child(2){animation-delay:.15s}.typing-indicator span:nth-child(3){animation-delay:.3s}
+.conv-input-bar{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px 16px 28px;background:var(--bg);border-top:1px solid var(--bdr)}
+.conv-input-bar .attach-btn{color:var(--lav);font-size:22px;cursor:pointer}
+.conv-input-bar input{flex:1;padding:12px 18px;border-radius:50px;background:rgba(255,255,255,.05);border:1px solid var(--bdr);color:var(--txt);font-size:14px;outline:none;font-family:'DM Sans',sans-serif}
+.conv-input-bar input::placeholder{color:var(--txt3)}
+.conv-input-bar .send-btn{width:40px;height:40px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;border:none}
+.conv-input-bar .send-btn i{color:#fff;font-size:16px}
+
+/* ====== PROFILE ====== */
+.profile-banner{width:100%;height:160px;object-fit:cover;border-radius:0 0 var(--r2) var(--r2)}
+.profile-main{position:relative;padding:40px 20px 0;text-align:center}
+.profile-avatar-wrap{position:absolute;top:-40px;left:50%;transform:translateX(-50%)}
+.profile-avatar{width:84px;height:84px;border-radius:50%;border:4px solid var(--bg);object-fit:cover;box-shadow:0 4px 20px rgba(233,30,140,.2)}
+.profile-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:2px}
+.profile-handle{color:var(--txt3);font-size:13px;margin-bottom:12px}
+.profile-bio{font-size:14px;line-height:1.5;color:var(--txt2);max-width:280px;margin:0 auto 16px}
+.profile-bio .partner-tag{color:var(--pink);font-weight:600}
+.profile-stats{display:flex;justify-content:center;gap:32px;margin-bottom:20px}
+.stat-item{text-align:center}
+.stat-item .stat-num{font-size:20px;font-weight:700}
+.stat-item .stat-label{font-size:12px;color:var(--txt3)}
+.profile-actions{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
+.profile-actions button{padding:10px 24px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:none}
+.profile-actions .edit-btn{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--bdr)}
+.profile-actions .share-btn{background:var(--grad1);color:#fff}
+.profile-tabs{display:flex;border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:20;background:var(--bg)}
+.profile-tab{flex:1;padding:14px 0;text-align:center;font-size:13px;font-weight:600;color:var(--txt3);cursor:pointer;position:relative;transition:color .2s}
+.profile-tab.active{color:var(--txt)}
+.profile-tab.active::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--grad1);border-radius:2px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.profile-grid-item{aspect-ratio:1;overflow:hidden;cursor:pointer;position:relative}
+.profile-grid-item img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.profile-grid-item:active img{transform:scale(1.05)}
+
+/* ====== COUPLE PROFILE ====== */
+.couple-card{margin:16px;border-radius:var(--r2);overflow:hidden;position:relative}
+.couple-banner{height:180px;object-fit:cover;width:100%}
+.couple-avatars{display:flex;justify-content:center;margin-top:-36px;position:relative;z-index:2}
+.couple-avatars img{width:64px;height:64px;border-radius:50%;border:4px solid var(--bg);object-fit:cover}
+.couple-avatars img:first-child{margin-right:-16px;z-index:1}
+.couple-avatars .heart-badge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;z-index:3;border:3px solid var(--bg)}
+.couple-avatars .heart-badge i{font-size:11px;color:#fff}
+.couple-names{text-align:center;margin-top:12px}
+.couple-names h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+.couple-names .since{color:var(--txt3);font-size:12px;margin-top:4px}
+.couple-stats-row{display:flex;justify-content:space-around;padding:20px;margin:16px;border-radius:var(--r);background:rgba(255,255,255,.03);border:1px solid var(--bdr)}
+.couple-stat{text-align:center}
+.couple-stat .cs-num{font-size:22px;font-weight:700;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.couple-stat .cs-label{font-size:11px;color:var(--txt3);margin-top:2px}
+.anniversary-widget{margin:16px;padding:24px;border-radius:var(--r2);background:var(--grad-soft);border:1px solid var(--bdr);text-align:center;position:relative;overflow:hidden}
+.anniversary-widget::before{content:'';position:absolute;top:-50%;right:-30%;width:200px;height:200px;border-radius:50%;background:rgba(233,30,140,.08);filter:blur(40px)}
+.anniversary-widget .aw-label{font-size:12px;color:var(--txt3);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.anniversary-widget .aw-days{font-size:64px;font-weight:700;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;font-family:'Playfair Display',serif}
+.anniversary-widget .aw-text{font-size:16px;color:var(--txt2);margin-top:4px}
+.anniversary-widget .aw-date{font-size:13px;color:var(--txt3);margin-top:8px}
+
+/* Milestones */
+.milestone-card{margin:0 16px 12px;padding:16px;border-radius:var(--r);background:rgba(255,255,255,.03);border:1px solid var(--bdr);display:flex;align-items:center;gap:14px}
+.milestone-icon{width:44px;height:44px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.milestone-icon i{font-size:18px;color:var(--lav)}
+.milestone-info{flex:1}
+.milestone-info .mi-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.milestone-info .mi-date{font-size:12px;color:var(--txt3)}
+.milestone-info .mi-progress{height:3px;border-radius:2px;background:var(--bdr);margin-top:8px;overflow:hidden}
+.milestone-info .mi-progress .fill{height:100%;border-radius:2px;background:var(--grad1)}
+
+/* ====== NOTIFICATIONS ====== */
+.notif-header{display:flex;align-items:center;gap:12px;padding:58px 20px 16px}
+.notif-header h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;flex:1}
+.notif-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--bdr)}
+.notif-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.notif-content{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.notif-content strong{font-weight:600}
+.notif-content .nc-time{font-size:11px;color:var(--txt3);margin-top:2px}
+.notif-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0}
+
+/* ====== REELS ====== */
+.reel{position:absolute;inset:0;background:#000}
+.reel img{width:100%;height:100%;object-fit:cover}
+.reel-overlay{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.7))}
+.reel-actions{position:absolute;right:12px;bottom:140px;display:flex;flex-direction:column;gap:20px;z-index:10}
+.reel-action{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.reel-action i{font-size:26px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.reel-action span{font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.reel-info{position:absolute;left:16px;bottom:100px;right:60px;z-index:10}
+.reel-info .ri-user{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.reel-info .ri-user img{width:36px;height:36px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.reel-info .ri-user span{color:#fff;font-size:14px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.reel-info .ri-caption{color:#fff;font-size:13px;line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+
+/* ====== SETTINGS ====== */
+.settings-list{padding:54px 0 100px}
+.settings-group-title{font-size:12px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;padding:20px 20px 8px;font-weight:600}
+.settings-item{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;transition:background .15s}
+.settings-item:active{background:rgba(255,255,255,.03)}
+.settings-item .si-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.settings-item .si-icon i{font-size:16px;color:#fff}
+.settings-item .si-text{flex:1;font-size:15px}
+.settings-item .si-chevron{color:var(--txt3);font-size:14px}
+.toggle{width:46px;height:26px;border-radius:13px;background:var(--txt3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--pink)}
+.toggle .knob{width:22px;height:22px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on .knob{transform:translateX(20px)}
+
+/* Sub-screen header */
+.sub-header{display:flex;align-items:center;gap:12px;padding:58px 16px 16px;position:sticky;top:0;z-index:30;background:var(--bg)}
+.sub-header h2{font-size:18px;font-weight:600;flex:1}
+
+/* Relationship Features */
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.rel-card{padding:20px 16px;border-radius:var(--r);background:rgba(255,255,255,.03);border:1px solid var(--bdr);cursor:pointer;transition:transform .15s}
+.rel-card:active{transform:scale(.97)}
+.rel-card .rc-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.rel-card .rc-icon i{font-size:20px;color:#fff}
+.rel-card .rc-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.rel-card .rc-sub{font-size:12px;color:var(--txt3)}
+.goal-card{margin:0 16px 12px;padding:16px;border-radius:var(--r);background:rgba(255,255,255,.03);border:1px solid var(--bdr)}
+.goal-card .gc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.goal-card .gc-title{font-size:14px;font-weight:600}
+.goal-card .gc-progress-text{font-size:12px;color:var(--lav)}
+.goal-card .gc-bar{height:6px;border-radius:3px;background:var(--bdr);overflow:hidden}
+.goal-card .gc-bar .fill{height:100%;border-radius:3px;background:var(--grad1)}
+
+/* Love Letters */
+.letter-card{margin:16px;padding:24px;border-radius:var(--r2);background:linear-gradient(135deg,rgba(233,30,140,.05),rgba(139,92,246,.05));border:1px solid rgba(233,30,140,.1);position:relative;overflow:hidden}
+.letter-card::before{content:'\f004';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;top:-10px;right:-10px;font-size:80px;opacity:.03;color:var(--pink)}
+.letter-card .lc-date{font-size:11px;color:var(--txt3);margin-bottom:8px}
+.letter-card .lc-text{font-family:'Playfair Display',serif;font-size:16px;font-style:italic;line-height:1.7;color:var(--txt2)}
+
+/* Toast */
+.toast{position:absolute;top:70px;left:20px;right:20px;padding:14px 18px;border-radius:var(--r3);background:var(--bg4);border:1px solid var(--bdr);color:var(--txt);font-size:14px;z-index:200;transform:translateY(-20px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:10px;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast i{color:var(--pink)}
+
+/* Mood Overlay */
+.overlay-screen{position:absolute;inset:0;z-index:140;background:var(--bg);transform:translateY(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);pointer-events:none;display:flex;flex-direction:column}
+.overlay-screen.show{transform:translateY(0);pointer-events:auto}
+.mood-options{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:32px 20px}
+.mood-btn{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.04);border:2px solid var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:all .2s}
+.mood-btn:active{transform:scale(.9)}
+.mood-btn.selected{border-color:var(--pink);background:rgba(233,30,140,.1)}
+.mood-btn .mood-emoji{font-size:26px}
+.mood-btn .mood-label{font-size:9px;color:var(--txt3)}
+</style>
+</head>
+<body>
+
+<div id="device-wrapper">
+<div id="phone">
+  <div class="dynamic-island"></div>
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+  </div>
+
+  <div id="screen-container">
+
+    <!-- ====== SPLASH ====== -->
+    <div id="screen-splash" class="screen active no-transition">
+      <div class="splash-bg"></div>
+      <div class="splash-orb1"></div>
+      <div class="splash-orb2"></div>
+      <div class="splash-content">
+        <div class="splash-logo"><i class="fas fa-heart"></i></div>
+        <div class="splash-title">Amour</div>
+        <div class="splash-sub">For Couples Only</div>
+      </div>
+    </div>
+
+    <!-- ====== ONBOARDING ====== -->
+    <div id="screen-onboarding" class="screen">
+      <div class="onboarding-slides" id="obSlides">
+        <div class="onboarding-slide active" data-ob="0">
+          <div class="ob-illustration"><img src="https://picsum.photos/seed/amour-love/400/400" alt=""></div>
+          <div class="ob-title">Your Private World<br>Together</div>
+          <div class="ob-desc">A space designed exclusively for couples to share, connect, and celebrate every moment.</div>
+        </div>
+        <div class="onboarding-slide" data-ob="1">
+          <div class="ob-illustration"><img src="https://picsum.photos/seed/amour-memories/400/400" alt=""></div>
+          <div class="ob-title">Capture Every<br>Memory</div>
+          <div class="ob-desc">Post photos, share stories, and create beautiful albums together.</div>
+        </div>
+        <div class="onboarding-slide" data-ob="2">
+          <div class="ob-illustration"><img src="https://picsum.photos/seed/amour-journey/400/400" alt=""></div>
+          <div class="ob-title">Track Your<br>Love Story</div>
+          <div class="ob-desc">Count the days, set goals, and build your shared timeline of milestones.</div>
+        </div>
+      </div>
+      <div class="ob-bottom">
+        <div class="ob-dots" id="obDots"></div>
+        <div class="ob-actions">
+          <button class="btn-secondary" onclick="goTo('screen-login')">Skip</button>
+          <button class="btn-primary" id="obNext" onclick="nextOnboarding()">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== LOGIN ====== -->
+    <div id="screen-login" class="screen">
+      <div class="auth-screen">
+        <div class="auth-header">
+          <h1 class="gradient-text">Welcome Back</h1>
+          <p>Sign in to your shared world</p>
+        </div>
+        <div class="auth-form">
+          <div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" class="input-field" placeholder="Email address"></div>
+          <div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" class="input-field" placeholder="Password"></div>
+          <div class="forgot-link"><a href="#" onclick="goTo('screen-forgot');return false">Forgot password?</a></div>
+          <button class="btn-primary" onclick="goTo('screen-home');showNav()">Sign In</button>
+        </div>
+        <div class="auth-divider">or continue with</div>
+        <div class="social-btns">
+          <button class="social-btn"><i class="fab fa-google"></i> Google</button>
+          <button class="social-btn"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+        <div class="auth-link">Don't have an account? <a href="#" onclick="goTo('screen-signup');return false">Sign Up</a></div>
+      </div>
+    </div>
+
+    <!-- ====== SIGNUP ====== -->
+    <div id="screen-signup" class="screen">
+      <div class="auth-screen">
+        <div class="auth-header">
+          <h1 class="gradient-text">Create Account</h1>
+          <p>Start your journey together</p>
+        </div>
+        <div class="auth-form">
+          <div class="input-wrapper"><i class="fas fa-user"></i><input type="text" class="input-field" placeholder="Full name"></div>
+          <div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" class="input-field" placeholder="Email address"></div>
+          <div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" class="input-field" placeholder="Create password"></div>
+          <button class="btn-primary" onclick="goTo('screen-otp')">Continue</button>
+        </div>
+        <div class="auth-divider">or continue with</div>
+        <div class="social-btns">
+          <button class="social-btn"><i class="fab fa-google"></i> Google</button>
+          <button class="social-btn"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+        <div class="auth-link">Already have an account? <a href="#" onclick="goTo('screen-login');return false">Sign In</a></div>
+      </div>
+    </div>
+
+    <!-- ====== OTP ====== -->
+    <div id="screen-otp" class="screen">
+      <div class="auth-screen" style="justify-content:center">
+        <div class="auth-header">
+          <h1 class="gradient-text">Verification</h1>
+          <p>Enter the code sent to your email</p>
+        </div>
+        <div class="otp-inputs">
+          <input class="otp-input" maxlength="1" type="text"><input class="otp-input" maxlength="1" type="text"><input class="otp-input" maxlength="1" type="text"><input class="otp-input" maxlength="1" type="text">
+        </div>
+        <button class="btn-primary" onclick="goTo('screen-connect')">Verify</button>
+        <div class="auth-link" style="margin-top:16px">Didn't receive code? <a href="#">Resend</a></div>
+      </div>
+    </div>
+
+    <!-- ====== FORGOT PASSWORD ====== -->
+    <div id="screen-forgot" class="screen">
+      <div class="auth-screen">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--txt);cursor:pointer;padding:4px 0;margin-bottom:20px" onclick="goTo('screen-login')"><i class="fas fa-arrow-left"></i> Back</div>
+        <div class="auth-header">
+          <h1 class="gradient-text">Reset Password</h1>
+          <p>Enter your email to receive a reset link</p>
+        </div>
+        <div class="auth-form">
+          <div class="input-wrapper"><i class="fas fa-envelope"></i><input type="email" class="input-field" placeholder="Email address"></div>
+          <button class="btn-primary" onclick="showToast('Reset link sent!')">Send Reset Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CONNECT PARTNER ====== -->
+    <div id="screen-connect" class="screen">
+      <div class="auth-screen">
+        <div class="auth-header">
+          <h1 class="gradient-text">Connect Partner</h1>
+          <p>Invite your partner to join your shared space</p>
+        </div>
+        <div class="partner-code">
+          <div class="label">Your couple code</div>
+          <div class="code">AMR-XK7F</div>
+        </div>
+        <div class="auth-form">
+          <div class="input-wrapper"><i class="fas fa-link"></i><input type="text" class="input-field" placeholder="Enter partner's code"></div>
+          <button class="btn-primary" onclick="goTo('screen-setup')">Connect</button>
+        </div>
+        <div style="text-align:center;margin:16px 0;color:var(--txt3);font-size:13px">or invite via</div>
+        <div class="social-btns">
+          <button class="social-btn" onclick="goTo('screen-setup')"><i class="fas fa-envelope"></i> Email</button>
+          <button class="social-btn" onclick="goTo('screen-setup')"><i class="fas fa-share-alt"></i> Link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== SETUP ====== -->
+    <div id="screen-setup" class="screen">
+      <div id="setupSteps">
+        <div class="setup-step active" data-step="0">
+          <div class="setup-progress"><div class="bar done"></div><div class="bar"></div><div class="bar"></div></div>
+          <h2>Choose Your Nicknames</h2>
+          <div class="sub">These will be visible on your couple profile</div>
+          <div class="auth-form"><input type="text" class="input-field" placeholder="Your nickname" value="Luna"><input type="text" class="input-field" placeholder="Partner's nickname" value="Orion"></div>
+          <div style="flex:1"></div>
+          <button class="btn-primary" onclick="nextSetupStep()">Continue</button>
+        </div>
+        <div class="setup-step" data-step="1">
+          <div class="setup-progress"><div class="bar done"></div><div class="bar done"></div><div class="bar"></div></div>
+          <h2>Your Anniversary</h2>
+          <div class="sub">When did your love story begin?</div>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <select class="input-field"><option>March</option></select>
+            <select class="input-field"><option>14</option></select>
+            <select class="input-field"><option>2022</option></select>
+          </div>
+          <div style="flex:1"></div>
+          <button class="btn-primary" onclick="nextSetupStep()">Continue</button>
+        </div>
+        <div class="setup-step" data-step="2">
+          <div class="setup-progress"><div class="bar done"></div><div class="bar done"></div><div class="bar done"></div></div>
+          <h2>You're All Set!</h2>
+          <div class="sub">Your couple profile is ready. Start sharing your journey together.</div>
+          <div style="text-align:center;padding:40px 0">
+            <div class="couple-avatars" style="justify-content:center"><img src="https://picsum.photos/seed/luna-avatar/200/200" alt=""><div class="heart-badge"><i class="fas fa-heart"></i></div><img src="https://picsum.photos/seed/orion-avatar/200/200" alt=""></div>
+            <div style="margin-top:20px;font-family:'Playfair Display',serif;font-size:22px;font-weight:700">Luna & Orion</div>
+            <div style="color:var(--txt3);font-size:13px;margin-top:4px">Together since March 14, 2022</div>
+          </div>
+          <div style="flex:1"></div>
+          <button class="btn-primary" onclick="goTo('screen-home');showNav()">Start Your Journey</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== HOME FEED ====== -->
+    <div id="screen-home" class="screen">
+      <div class="feed-header">
+        <div class="feed-logo"><div class="feed-logo-icon"><i class="fas fa-heart"></i></div><div class="feed-logo-text">Amour</div></div>
+        <div class="feed-actions"><i class="far fa-bell" onclick="goTo('screen-notifications')"></i><i class="far fa-paper-plane" onclick="switchTab('screen-chat')"></i></div>
+      </div>
+      <div class="stories-row">
+        <div class="story-item story-add" onclick="showToast('Add to your story')"><div class="story-ring you"><img src="https://picsum.photos/seed/my-avatar/200/200" alt=""></div><div class="add-icon"><i class="fas fa-plus"></i></div><div class="story-name">Your Story</div></div>
+        <div class="story-item" onclick="goTo('screen-reels')"><div class="story-ring"><img src="https://picsum.photos/seed/couple1-av/200/200" alt=""></div><div class="story-name">Emma & Jay</div></div>
+        <div class="story-item" onclick="goTo('screen-reels')"><div class="story-ring"><img src="https://picsum.photos/seed/couple2-av/200/200" alt=""></div><div class="story-name">Sofia & Leo</div></div>
+        <div class="story-item" onclick="goTo('screen-reels')"><div class="story-ring"><img src="https://picsum.photos/seed/couple3-av/200/200" alt=""></div><div class="story-name">Mia & Kai</div></div>
+        <div class="story-item" onclick="goTo('screen-reels')"><div class="story-ring"><img src="https://picsum.photos/seed/couple4-av/200/200" alt=""></div><div class="story-name">Ava & Ray</div></div>
+      </div>
+      <div class="post-card">
+        <div class="post-header"><div class="post-user"><div class="post-avatar-couple"><img src="https://picsum.photos/seed/emma-av/200/200" alt=""><img src="https://picsum.photos/seed/jay-av/200/200" alt=""></div><div class="post-info"><div class="name">Emma & Jay</div><div class="meta"><span class="couple-badge">Couple</span> · Paris · 2h</div></div></div><div class="post-more"><i class="fas fa-ellipsis-h"></i></div></div>
+        <img class="post-image" src="https://picsum.photos/seed/paris-couple/800/800" alt="">
+        <div class="post-actions"><div class="post-actions-left"><div class="post-action" onclick="toggleLike(this)"><i class="far fa-heart"></i></div><div class="post-action" onclick="showToast('Comments')"><i class="far fa-comment"></i></div><div class="post-action" onclick="showToast('Shared!')"><i class="far fa-paper-plane"></i></div></div><div class="post-action" onclick="toggleSave(this)"><i class="far fa-bookmark"></i></div></div>
+        <div class="post-likes">2,847 likes</div>
+        <div class="post-caption"><span class="cap-name">Emma & Jay</span>Our little Parisian adventure.</div>
+        <div class="post-time">2 HOURS AGO</div>
+      </div>
+      <div class="post-card">
+        <div class="post-header"><div class="post-user"><div class="post-avatar-couple"><img src="https://picsum.photos/seed/sofia-av/200/200" alt=""><img src="https://picsum.photos/seed/leo-av/200/200" alt=""></div><div class="post-info"><div class="name">Sofia & Leo</div><div class="meta"><span class="couple-badge">Couple</span> · Cooking · 5h</div></div></div><div class="post-more"><i class="fas fa-ellipsis-h"></i></div></div>
+        <img class="post-image" src="https://picsum.photos/seed/cooking-couple/800/800" alt="">
+        <div class="post-actions"><div class="post-actions-left"><div class="post-action liked" onclick="toggleLike(this)"><i class="fas fa-heart"></i></div><div class="post-action"><i class="far fa-comment"></i></div><div class="post-action"><i class="far fa-paper-plane"></i></div></div><div class="post-action" onclick="toggleSave(this)"><i class="far fa-bookmark"></i></div></div>
+        <div class="post-likes">1,203 likes</div>
+        <div class="post-caption"><span class="cap-name">Sofia & Leo</span>Sunday pasta tradition.</div>
+        <div class="post-time">5 HOURS AGO</div>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== EXPLORE ====== -->
+    <div id="screen-explore" class="screen">
+      <div class="search-bar"><div class="search-input" onclick="showToast('Search feature')"><i class="fas fa-search"></i><span>Search couples, moods...</span></div></div>
+      <div class="categories-row"><div class="cat-chip active">For You</div><div class="cat-chip">Trending</div><div class="cat-chip">Date Ideas</div><div class="cat-chip">Travel</div><div class="cat-chip">Romantic</div></div>
+      <div class="explore-grid">
+        <div class="explore-item tall"><img src="https://picsum.photos/seed/explore1/600/1200" alt=""></div>
+        <div class="explore-item"><img src="https://picsum.photos/seed/explore2/600/600" alt=""></div>
+        <div class="explore-item"><img src="https://picsum.photos/seed/explore3/600/600" alt=""></div>
+        <div class="explore-item"><img src="https://picsum.photos/seed/explore4/600/600" alt=""></div>
+        <div class="explore-item tall"><img src="https://picsum.photos/seed/explore5/600/1200" alt=""></div>
+        <div class="explore-item"><img src="https://picsum.photos/seed/explore6/600/600" alt=""></div>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== CHAT LIST ====== -->
+    <div id="screen-chat" class="screen">
+      <div class="chat-list">
+        <div class="chat-list-header"><h2>Messages</h2><i class="fas fa-edit" style="color:var(--lav);font-size:18px;cursor:pointer"></i></div>
+        <div class="chat-item" onclick="goTo('screen-conversation')">
+          <div class="chat-avatar-couple"><img src="https://picsum.photos/seed/orion-av/200/200" alt=""><img src="https://picsum.photos/seed/my-avatar/200/200" alt=""></div>
+          <div class="chat-info"><div class="chat-name">Orion <span style="font-size:11px;color:var(--pink)">Partner</span></div><div class="chat-preview">Can't wait to see you tonight</div></div>
+          <div class="chat-meta"><div class="chat-time">Now</div><div class="unread">2</div></div>
+        </div>
+        <div class="chat-item" onclick="goTo('screen-conversation')">
+          <div class="chat-avatar-couple"><img src="https://picsum.photos/seed/emma-chat/200/200" alt=""><img src="https://picsum.photos/seed/jay-chat/200/200" alt=""></div>
+          <div class="chat-info"><div class="chat-name">Emma & Jay</div><div class="chat-preview">The photos are gorgeous!</div></div>
+          <div class="chat-meta"><div class="chat-time">2h</div></div>
+        </div>
+        <div class="chat-item">
+          <div class="chat-avatar-couple"><img src="https://picsum.photos/seed/sofia-chat/200/200" alt=""><img src="https://picsum.photos/seed/leo-chat/200/200" alt=""></div>
+          <div class="chat-info"><div class="chat-name">Sofia & Leo</div><div class="chat-preview">We should double date soon!</div></div>
+          <div class="chat-meta"><div class="chat-time">1d</div></div>
+        </div>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== CONVERSATION ====== -->
+    <div id="screen-conversation" class="screen">
+      <div class="conv-header">
+        <div class="conv-back" onclick="goTo('screen-chat')"><i class="fas fa-arrow-left"></i></div>
+        <img class="conv-avatar" src="https://picsum.photos/seed/orion-av/200/200" alt="">
+        <div class="conv-name-col"><div class="conv-name">Orion</div><div class="conv-status">Online now</div></div>
+        <div class="conv-actions"><i class="fas fa-phone"></i><i class="fas fa-video"></i></div>
+      </div>
+      <div class="messages">
+        <div class="msg received">Good morning, beautiful<div class="msg-time">9:12 AM</div></div>
+        <div class="msg sent">Morning! I had the best dream about us<div class="msg-time">9:14 AM</div></div>
+        <div class="msg received">Tell me everything<div class="msg-time">9:14 AM</div></div>
+        <div class="msg sent">We were walking through this enchanted garden...<div class="msg-time">9:16 AM</div></div>
+        <div class="msg received"><div class="msg-voice"><div class="play-btn"><i class="fas fa-play"></i></div><div class="wave"><span></span><span></span><span></span><span></span><span></span></div></div><div class="msg-time">9:21 AM</div></div>
+        <div class="typing-indicator"><span></span><span></span><span></span></div>
+      </div>
+      <div class="conv-input-bar">
+        <div class="attach-btn"><i class="fas fa-plus-circle"></i></div>
+        <input type="text" placeholder="Type a message..." id="chatInput">
+        <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ====== PROFILE ====== -->
+    <div id="screen-profile" class="screen">
+      <img class="profile-banner" src="https://picsum.photos/seed/profile-banner/800/400" alt="">
+      <div class="profile-main">
+        <div class="profile-avatar-wrap"><img class="profile-avatar" src="https://picsum.photos/seed/my-avatar/400/400" alt=""></div>
+        <div class="profile-name">Luna Sinclair</div>
+        <div class="profile-handle">@luna.sinclair</div>
+        <div class="profile-bio">Finding magic in everyday moments with <span class="partner-tag">Orion</span>. Sunset chaser, hopeless romantic.</div>
+        <div class="profile-stats">
+          <div class="stat-item"><div class="stat-num">128</div><div class="stat-label">Posts</div></div>
+          <div class="stat-item"><div class="stat-num">3.4K</div><div class="stat-label">Followers</div></div>
+          <div class="stat-item"><div class="stat-num">284</div><div class="stat-label">Following</div></div>
+        </div>
+        <div class="profile-actions">
+          <button class="edit-btn" onclick="goTo('screen-edit-profile')">Edit Profile</button>
+          <button class="share-btn" onclick="goTo('screen-couple-profile')">Couple Profile</button>
+        </div>
+      </div>
+      <div class="profile-tabs">
+        <div class="profile-tab active"><i class="fas fa-th"></i></div>
+        <div class="profile-tab"><i class="fas fa-bookmark"></i></div>
+        <div class="profile-tab"><i class="fas fa-heart"></i></div>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post1/600/600" alt=""></div>
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post2/600/600" alt=""></div>
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post3/600/600" alt=""></div>
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post4/600/600" alt=""></div>
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post5/600/600" alt=""></div>
+        <div class="profile-grid-item"><img src="https://picsum.photos/seed/post6/600/600" alt=""></div>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== NOTIFICATIONS ====== -->
+    <div id="screen-notifications" class="screen">
+      <div class="notif-header"><div style="cursor:pointer" onclick="goTo('screen-home')"><i class="fas fa-arrow-left"></i></div><h2>Notifications</h2></div>
+      <div class="notif-item"><img class="notif-avatar" src="https://picsum.photos/seed/emma-notif/200/200" alt=""><div class="notif-content"><div><strong>Emma</strong> liked your post</div><div class="nc-time">2m ago</div></div><img class="notif-thumb" src="https://picsum.photos/seed/post1/100/100" alt=""></div>
+      <div class="notif-item"><img class="notif-avatar" src="https://picsum.photos/seed/orion-notif/200/200" alt=""><div class="notif-content"><div><strong>Orion</strong> sent you a love letter</div><div class="nc-time">15m ago</div></div></div>
+      <div class="notif-item"><img class="notif-avatar" src="https://picsum.photos/seed/sofia-notif/200/200" alt=""><div class="notif-content"><div><strong>Sofia & Leo</strong> started following you</div><div class="nc-time">1h ago</div></div></div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== COUPLE PROFILE ====== -->
+    <div id="screen-couple-profile" class="screen">
+      <div class="sub-header"><div style="cursor:pointer" onclick="goTo('screen-profile')"><i class="fas fa-arrow-left"></i></div><h2>Couple Profile</h2><i class="fas fa-cog" style="cursor:pointer" onclick="goTo('screen-settings')"></i></div>
+      <div class="couple-card">
+        <img class="couple-banner" src="https://picsum.photos/seed/couple-banner/800/400" alt="">
+        <div class="couple-avatars"><img src="https://picsum.photos/seed/luna-avatar/200/200" alt=""><div class="heart-badge"><i class="fas fa-heart"></i></div><img src="https://picsum.photos/seed/orion-avatar/200/200" alt=""></div>
+        <div class="couple-names"><h3>Luna & Orion</h3><div class="since">Together since March 14, 2022</div></div>
+      </div>
+      <div class="couple-stats-row">
+        <div class="couple-stat"><div class="cs-num">1,036</div><div class="cs-label">Days Together</div></div>
+        <div class="couple-stat"><div class="cs-num">247</div><div class="cs-label">Shared Memories</div></div>
+        <div class="couple-stat"><div class="cs-num">18</div><div class="cs-label">Milestones</div></div>
+      </div>
+      <div class="anniversary-widget">
+        <div class="aw-label">Next Anniversary</div>
+        <div class="aw-days">5</div>
+        <div class="aw-text">days until your 3rd year</div>
+        <div class="aw-date">March 14, 2025</div>
+      </div>
+      <div class="section-title">Milestones</div>
+      <div class="milestone-card"><div class="milestone-icon"><i class="fas fa-plane"></i></div><div class="milestone-info"><div class="mi-title">First Trip Together</div><div class="mi-date">June 2022 · Santorini</div><div class="mi-progress"><div class="fill" style="width:100%"></div></div></div></div>
+      <div class="milestone-card"><div class="milestone-icon"><i class="fas fa-home"></i></div><div class="milestone-info"><div class="mi-title">Moved In Together</div><div class="mi-date">January 2023</div><div class="mi-progress"><div class="fill" style="width:100%"></div></div></div></div>
+      <div class="section-title">Love Letters</div>
+      <div class="letter-card"><div class="lc-date">February 14, 2025</div><div class="lc-text">To my Luna, every day with you feels like a poem I never want to stop writing.</div></div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== RELATIONSHIP ====== -->
+    <div id="screen-relationship" class="screen">
+      <div class="sub-header"><div style="cursor:pointer" onclick="goTo('screen-home')"><i class="fas fa-arrow-left"></i></div><h2>Our Journey</h2></div>
+      <div class="rel-grid">
+        <div class="rel-card" onclick="goTo('screen-couple-profile')"><div class="rc-icon" style="background:var(--grad1)"><i class="fas fa-calendar-heart"></i></div><div class="rc-title">Anniversary</div><div class="rc-sub">5 days until next</div></div>
+        <div class="rel-card" onclick="showToast('Goals feature')"><div class="rc-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-bullseye"></i></div><div class="rc-title">Couple Goals</div><div class="rc-sub">3 active goals</div></div>
+        <div class="rel-card" onclick="showToast('Date planner')"><div class="rc-icon" style="background:linear-gradient(135deg,#f472b6,#ec4899)"><i class="fas fa-utensils"></i></div><div class="rc-title">Date Planner</div><div class="rc-sub">2 upcoming dates</div></div>
+        <div class="rel-card" onclick="showMoodCheckin()"><div class="rc-icon" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6)"><i class="fas fa-face-smile"></i></div><div class="rc-title">Mood Check-in</div><div class="rc-sub">How are you feeling?</div></div>
+      </div>
+      <div class="section-title">Couple Goals</div>
+      <div class="goal-card"><div class="gc-header"><div class="gc-title">Travel to 10 countries together</div><div class="gc-progress-text">6/10</div></div><div class="gc-bar"><div class="fill" style="width:60%"></div></div></div>
+      <div class="goal-card"><div class="gc-header"><div class="gc-title">Learn to cook 20 new recipes</div><div class="gc-progress-text">14/20</div></div><div class="gc-bar"><div class="fill" style="width:70%"></div></div></div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== REELS ====== -->
+    <div id="screen-reels" class="screen">
+      <div class="reel">
+        <img src="https://picsum.photos/seed/reel-couple1/800/1600" alt="">
+        <div class="reel-overlay"></div>
+        <div class="reel-actions">
+          <div class="reel-action" onclick="toggleLike(this)"><i class="far fa-heart"></i><span>4.2k</span></div>
+          <div class="reel-action"><i class="far fa-comment"></i><span>312</span></div>
+          <div class="reel-action"><i class="far fa-paper-plane"></i><span>Share</span></div>
+        </div>
+        <div class="reel-info">
+          <div class="ri-user"><img src="https://picsum.photos/seed/emma-av/200/200" alt=""><span>Emma & Jay</span></div>
+          <div class="ri-caption">When he surprises you with flowers for no reason</div>
+        </div>
+      </div>
+      <div style="position:absolute;top:60px;left:16px;z-index:10;cursor:pointer;color:#fff;font-size:20px" onclick="goTo('screen-home')"><i class="fas fa-arrow-left"></i></div>
+    </div>
+
+    <!-- ====== SETTINGS ====== -->
+    <div id="screen-settings" class="screen">
+      <div class="sub-header"><div style="cursor:pointer" onclick="goTo('screen-profile')"><i class="fas fa-arrow-left"></i></div><h2>Settings</h2></div>
+      <div class="settings-list">
+        <div class="settings-group-title">Account</div>
+        <div class="settings-item" onclick="goTo('screen-edit-profile')"><div class="si-icon" style="background:var(--grad1)"><i class="fas fa-user"></i></div><div class="si-text">Edit Profile</div><i class="fas fa-chevron-right si-chevron"></i></div>
+        <div class="settings-group-title">Privacy</div>
+        <div class="settings-item"><div class="si-icon" style="background:linear-gradient(135deg,#14b8a6,#06b6d4)"><i class="fas fa-eye-slash"></i></div><div class="si-text">Private Account</div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+        <div class="settings-item"><div class="si-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="fas fa-bell"></i></div><div class="si-text">Notifications</div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+        <div class="settings-group-title">Theme</div>
+        <div class="settings-item"><div class="si-icon" style="background:linear-gradient(135deg,#1e1e3a,#2d1b4e)"><i class="fas fa-moon"></i></div><div class="si-text">Dark Mode</div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+        <div class="settings-item danger" onclick="showToast('Logged out')"><div class="si-icon" style="background:rgba(239,68,68,.1)"><i class="fas fa-right-from-bracket" style="color:#ef4444"></i></div><div class="si-text" style="color:#ef4444">Log Out</div></div>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- ====== EDIT PROFILE ====== -->
+    <div id="screen-edit-profile" class="screen">
+      <div class="sub-header"><div style="cursor:pointer" onclick="goTo('screen-profile')"><i class="fas fa-arrow-left"></i></div><h2>Edit Profile</h2><span style="color:var(--pink);font-weight:600;cursor:pointer" onclick="showToast('Saved!');goTo('screen-profile')">Save</span></div>
+      <div style="text-align:center;padding:20px 0"><img src="https://picsum.photos/seed/my-avatar/400/400" alt="" style="width:80px;height:80px;border-radius:50%;border:3px solid var(--pink);object-fit:cover"><div style="color:var(--pink);font-size:14px;font-weight:600;margin-top:10px;cursor:pointer">Change Photo</div></div>
+      <div class="auth-form" style="padding:0 20px">
+        <input type="text" class="input-field" value="Luna Sinclair">
+        <input type="text" class="input-field" value="@luna.sinclair">
+        <textarea class="input-field" rows="3" style="resize:none">Finding magic in everyday moments with Orion. Sunset chaser, hopeless romantic.</textarea>
+      </div>
+      <div style="height:100px"></div>
+    </div>
+
+  </div><!-- end screen-container -->
+
+  <!-- Bottom Navigation -->
+  <div id="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('screen-home',this)"><i class="fas fa-home"></i><span>Home</span></div>
+    <div class="nav-item" onclick="switchTab('screen-explore',this)"><i class="fas fa-compass"></i><span>Explore</span></div>
+    <div class="nav-item create-btn" onclick="openCreate()"><i class="fas fa-plus-circle"></i><span></span></div>
+    <div class="nav-item" onclick="switchTab('screen-chat',this)"><i class="fas fa-comment"></i><span>Chat</span></div>
+    <div class="nav-item" onclick="switchTab('screen-profile',this)"><i class="fas fa-user"></i><span>Profile</span></div>
+  </div>
+
+  <!-- Create Post Overlay -->
+  <div id="create-overlay" class="overlay-screen">
+    <div class="create-header" style="display:flex;align-items:center;justify-content:space-between;padding:60px 20px 16px">
+      <div style="cursor:pointer" onclick="closeCreate()"><i class="fas fa-times" style="font-size:22px"></i></div>
+      <h2 style="font-size:18px;font-weight:600">New Post</h2>
+      <button style="background:var(--grad1);color:#fff;border:none;border-radius:50px;padding:8px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="showToast('Post shared!');closeCreate()">Post</button>
+    </div>
+    <div style="padding:0 12px"><img src="https://picsum.photos/seed/create-preview/800/800" alt="" style="width:100%;aspect-ratio:1;border-radius:16px;object-fit:cover"></div>
+    <div style="padding:16px 20px;display:flex;gap:12px;align-items:flex-start"><img src="https://picsum.photos/seed/my-avatar/200/200" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover"><textarea style="flex:1;background:transparent;border:none;color:var(--txt);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;resize:none;min-height:60px" placeholder="Write a caption..."></textarea></div>
+    <div style="padding:0 20px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--bdr);cursor:pointer"><i class="fas fa-tag" style="color:var(--lav);width:24px;text-align:center"></i><span style="flex:1;font-size:15px">Tag Partner</span><i class="fas fa-chevron-right" style="color:var(--txt3);font-size:14px"></i></div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--bdr);cursor:pointer"><i class="fas fa-map-marker-alt" style="color:var(--lav);width:24px;text-align:center"></i><span style="flex:1;font-size:15px">Add Location</span><i class="fas fa-chevron-right" style="color:var(--txt3);font-size:14px"></i></div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 0;cursor:pointer"><i class="fas fa-face-smile" style="color:var(--lav);width:24px;text-align:center"></i><span style="flex:1;font-size:15px">Add Mood</span><i class="fas fa-chevron-right" style="color:var(--txt3);font-size:14px"></i></div>
+    </div>
+  </div>
+
+  <!-- Mood Check-in Overlay -->
+  <div id="mood-overlay" class="overlay-screen">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:60px 20px 16px">
+      <div style="cursor:pointer" onclick="closeMood()"><i class="fas fa-times" style="font-size:22px"></i></div>
+      <h2 style="font-size:18px;font-weight:600">Mood Check-in</h2>
+      <span></span>
+    </div>
+    <div style="text-align:center;padding:20px"><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:8px">How are you feeling?</div><div style="color:var(--txt3);font-size:14px">Share your mood with Orion</div></div>
+    <div class="mood-options">
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">😍</div><div class="mood-label">In Love</div></div>
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">😊</div><div class="mood-label">Happy</div></div>
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">🥰</div><div class="mood-label">Grateful</div></div>
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">😌</div><div class="mood-label">Calm</div></div>
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">🤗</div><div class="mood-label">Loved</div></div>
+      <div class="mood-btn" onclick="selectMood(this)"><div class="mood-emoji">😴</div><div class="mood-label">Tired</div></div>
+    </div>
+    <div style="padding:20px"><button class="btn-primary" onclick="showToast('Mood shared with Orion!');closeMood()">Share Mood</button></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"><i class="fas fa-check-circle"></i><span id="toast-text"></span></div>
+
+</div><!-- end phone -->
+</div><!-- end wrapper -->
+
+<script>
+  // ====== CORE NAVIGATION ======
+  let currentScreen = 'screen-splash';
+  let navVisible = false;
+  let toastTimeout;
+
+  // Splash screen auto-transition
+  setTimeout(() => {
+    goTo('screen-onboarding');
+    initOnboarding();
+  }, 2800);
+
+  function goTo(id) {
+    if (id === currentScreen) return;
+    const currEl = document.getElementById(currentScreen);
+    const nextEl = document.getElementById(id);
+    if (!currEl || !nextEl) return;
+
+    // Determine direction
+    const screens = Array.from(document.querySelectorAll('.screen'));
+    const currIdx = screens.indexOf(currEl);
+    const nextIdx = screens.indexOf(nextEl);
+    const goingForward = nextIdx > currIdx;
+
+    // Exit current
+    currEl.classList.remove('active');
+    currEl.classList.add(goingForward ? 'exit-left' : 'exit-right');
+    
+    // Enter next
+    nextEl.classList.remove('exit-left', 'exit-right');
+    nextEl.style.transform = goingForward ? 'translateX(60px)' : 'translateX(-60px)';
+    nextEl.style.opacity = '0';
+    
+    // Force reflow
+    void nextEl.offsetWidth;
+    
+    nextEl.classList.add('active');
+    nextEl.style.transform = '';
+    nextEl.style.opacity = '';
+
+    currentScreen = id;
+
+    // Clean up exit classes after animation
+    setTimeout(() => {
+      currEl.classList.remove('exit-left', 'exit-right');
+    }, 450);
+  }
+
+  function showNav() {
+    if (!navVisible) {
+      document.getElementById('bottom-nav').classList.add('show');
+      navVisible = true;
+    }
+  }
+
+  function switchTab(id, el) {
+    showNav();
+    goTo(id);
+    // Update active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  // ====== ONBOARDING ======
+  let obStep = 0;
+  const obTotal = 3;
+
+  function initOnboarding() {
+    updateOnboarding();
+  }
+
+  function nextOnboarding() {
+    obStep++;
+    if (obStep >= obTotal) {
+      goTo('screen-login');
+    } else {
+      updateOnboarding();
+    }
+  }
+
+  function updateOnboarding() {
+    // Slides
+    document.querySelectorAll('.onboarding-slide').forEach((s, i) => {
+      s.classList.remove('active');
+      if (i === obStep) s.classList.add('active');
+    });
+    // Dots
+    const dotsContainer = document.getElementById('obDots');
+    dotsContainer.innerHTML = '';
+    for (let i = 0; i < obTotal; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'ob-dot' + (i === obStep ? ' active' : '');
+      dotsContainer.appendChild(dot);
+    }
+    // Button text
+    document.getElementById('obNext').textContent = obStep === obTotal - 1 ? 'Get Started' : 'Next';
+  }
+
+  // ====== SETUP FLOW ======
+  let setupStep = 0;
+
+  function nextSetupStep() {
+    setupStep++;
+    document.querySelectorAll('.setup-step').forEach((s, i) => {
+      s.classList.remove('active');
+      if (i === setupStep) s.classList.add('active');
+    });
+  }
+
+  // ====== INTERACTIONS ======
+  function toggleLike(el) {
+    el.classList.toggle('liked');
+    const icon = el.querySelector('i');
+    if (el.classList.contains('liked')) {
+      icon.className = 'fas fa-heart';
+      spawnHearts(el);
+    } else {
+      icon.className = 'far fa-heart';
+    }
+  }
+
+  function toggleSave(el) {
+    const icon = el.querySelector('i');
+    if (icon.classList.contains('far')) {
+      icon.className = 'fas fa-bookmark';
+      icon.style.color = 'var(--gold)';
+      showToast('Saved to collection');
+    } else {
+      icon.className = 'far fa-bookmark';
+      icon.style.color = '';
+    }
+  }
+
+  function spawnHearts(el) {
+    for(let i=0; i<3; i++) {
+      const heart = document.createElement('div');
+      heart.innerHTML = '<i class="fas fa-heart"></i>';
+      heart.style.cssText = `position:absolute;color:var(--pink);pointer-events:none;z-index:100;font-size:${14+i*4}px;opacity:0;animation:floatHeart 1s ease forwards;`;
+      const rect = el.getBoundingClientRect();
+      heart.style.left = (rect.left + rect.width/2 - 8 + Math.random()*20 - 10) + 'px';
+      heart.style.top = (rect.top - 10) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    }
+  }
+
+  // Chat
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    if (!input.value.trim()) return;
+    
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg sent';
+    msgDiv.innerHTML = `${input.value}<div class="msg-time">Now</div>`;
+    
+    const messages = document.querySelector('.messages');
+    const typing = document.querySelector('.typing-indicator');
+    messages.insertBefore(msgDiv, typing);
+    
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // Overlays
+  function openCreate() {
+    document.getElementById('create-overlay').classList.add('show');
+  }
+  function closeCreate() {
+    document.getElementById('create-overlay').classList.remove('show');
+  }
+  function showMoodCheckin() {
+    document.getElementById('mood-overlay').classList.add('show');
+  }
+  function closeMood() {
+    document.getElementById('mood-overlay').classList.remove('show');
+  }
+
+  function selectMood(el) {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // Toast
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // Categories chip toggle
+  document.querySelectorAll('.cat-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // OTP auto-focus
+  document.querySelectorAll('.otp-input').forEach((input, i, arr) => {
+    input.addEventListener('input', () => {
+      if (input.value && i < arr.length - 1) arr[i+1].focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && i > 0) arr[i-1].focus();
+    });
+  });
+
+</script>
+</body>
+</html>
